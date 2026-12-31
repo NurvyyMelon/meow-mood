@@ -1,0 +1,9 @@
+{
+  "appId": "com.nurvyymelon.meowmood",
+  "appName": "MeowMood",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#f7f2ff",
+    "adjustMarginsForEdgeToEdge": "force"
+  }
+}

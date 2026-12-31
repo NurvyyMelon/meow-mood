@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="id" data-theme="lavender">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#f7f2ff" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>MeowMood v1.0 — Jurnal & Mood Kucing Pixel</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">🐾</span>
+        <div>
+          <h1 class="brand-title">MeowMood <span class="ver-pill">v1.0</span></h1>
+          <p class="brand-sub" id="brandSub">Mochi siap dengerin ceritamu</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btnTopCalmAudio" type="button" title="Suara Tenang" aria-label="Suara Tenang">🎧</button>
+        <button class="icon-btn" id="btnTopLock" type="button" title="Kunci PIN Jurnal" aria-label="Kunci PIN">🔒</button>
+        <button class="icon-btn aqua-btn" id="btnTopMeowMinum" type="button" title="Buka MeowMinum" aria-label="Buka MeowMinum">💧</button>
+        <button class="icon-btn amber-btn" id="btnTopMeowAlarm" type="button" title="Buka MeowAlarm" aria-label="Buka MeowAlarm">⏰</button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Viewport -->
+    <main class="viewport">
+      <!-- ==================== TAB 1: HARI INI ==================== -->
+      <section class="tab-panel active" id="tab-today">
+        <!-- Hero Sanctuary Card -->
+        <div class="hero-card" id="heroCard">
+          <div class="hero-scene-bg" id="heroSceneBg"></div>
+          <div class="hero-content">
+            <div class="hero-left">
+              <div class="hero-greeting" id="heroGreeting">Selamat Malam, cuy!</div>
+              <div class="hero-date-row">
+                <span class="hero-date" id="heroDateLabel">Selasa, 31 Des 2026</span>
+                <button class="mini-pill-btn hidden" id="btnBackToToday" type="button">↺ Hari Ini</button>
+              </div>
+              <div class="today-mood-pill" id="todayMoodPill">🐾 Belum check-in hari ini</div>
+              <div class="hero-stats-row">
+                <span class="stat-pill" id="heroStreakPill">🔥 0 hari</span>
+                <span class="stat-pill" id="heroLevelPill">⭐ Lv.1</span>
+                <span class="stat-pill" id="heroCoinPill">🐟 40</span>
+              </div>
+            </div>
+            <div class="hero-cat-wrap">
+              <button class="cat-stage-btn" id="heroCatBtn" type="button" aria-label="Elus kucing">
+                <canvas id="heroCatCanvas" width="120" height="120"></canvas>
+              </button>
+              <div class="cat-speech" id="catSpeech">Tap aku cuy!</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Check-in & Curhat Card -->
+        <div class="card-block" id="checkinCard">
+          <div class="card-head-row">
+            <div>
+              <h2 class="card-title" id="checkinCardTitle">Gimana perasaanmu hari ini?</h2>
+              <p class="card-sub" id="checkinCardSub">Pilih mood yang paling pas buat sekarang</p>
+            </div>
+            <span class="date-badge" id="editingDateBadge">Hari Ini</span>
+          </div>
+
+          <div class="mood-grid" id="moodGrid"></div>
+
+          <div class="form-group">
+            <label class="field-label">Lagi ngapain aja? <span class="label-opt">(opsional)</span></label>
+            <div class="tag-cloud" id="activityTagCloud"></div>
+          </div>
+
+          <div class="prompt-box">
+            <div class="prompt-head">
+              <span class="prompt-tag">✨ Ide Cerita</span>
+              <button class="btn-ghost-xs" id="btnShufflePrompt" type="button">🎲 Ganti</button>
+            </div>
+            <div class="prompt-text" id="journalPromptText">Hal sekecil apa hari ini yang diam-diam bikin kamu tersenyum?</div>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="noteInput">Curhat Singkat ke <span id="noteCatNameLabel">Mochi</span></label>
+            <textarea id="noteInput" class="text-area" rows="4" maxlength="1200" placeholder="Tulis aja seadanya cuy, 1 kalimat juga nggak apa-apa... 100% tersimpan lokal di HP-mu."></textarea>
+          </div>
+
+          <!-- Mini Gratitude (3 Hal Disyukuri) -->
+          <details class="gratitude-details" id="gratitudeDetails">
+            <summary class="gratitude-summary">💛 Catat 3 Hal Kecil yang Disyukuri <span class="label-opt">(+Bonus XP)</span></summary>
+            <div class="gratitude-inputs">
+              <input type="text" id="gratitude1" class="text-input" maxlength="120" placeholder="1. Contoh: Kopi susu tadi enak banget..." />
+              <input type="text" id="gratitude2" class="text-input" maxlength="120" placeholder="2. Contoh: Bisa pulang sebelum hujan deras..." />
+              <input type="text" id="gratitude3" class="text-input" maxlength="120" placeholder="3. Contoh: Diri sendiri udah bertahan sampai hari ini" />
+            </div>
+          </details>
+
+          <!-- Polaroid Photo Attachment -->
+          <div class="photo-attach-row">
+            <input type="file" id="photoFileInput" accept="image/*" class="hidden" />
+            <button class="btn-ghost-sm" id="btnAddPhoto" type="button">📸 Tempel Foto Polaroid</button>
+            <button class="btn-ghost-sm danger-text hidden" id="btnRemovePhoto" type="button">✖ Hapus Foto</button>
+          </div>
+          <div class="polaroid-preview hidden" id="polaroidPreviewWrap">
+            <img id="polaroidPreviewImg" alt="Foto kenangan hari ini" />
+            <div class="polaroid-caption">Kenangan hari ini 📸</div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn-primary full-width" id="btnSaveCheckin" type="button">💜 Simpan Cerita Hari Ini (+20 XP, +15 🐟)</button>
+          </div>
+        </div>
+
+        <!-- Kucing Pendengar Empathetic Reply Card -->
+        <div class="listener-card hidden" id="catReplyCard">
+          <div class="listener-head">
+            <span class="listener-badge" id="catReplyAuthor">🐾 Balasan Mochi</span>
+            <button class="btn-ghost-xs" id="btnShareTodayCard" type="button">📸 Kartu Polaroid</button>
+          </div>
+          <p class="listener-text" id="catReplyText"></p>
+          <div class="listener-quick-row hidden" id="catReplySupportRow">
+            <button class="btn-soft-sm" id="btnReplyToShred" type="button">🐾 Cakar Kertas Stres</button>
+            <button class="btn-soft-sm" id="btnReplyToBreath" type="button">🫧 Napas Purr 4-7-8</button>
+          </div>
+        </div>
+
+        <!-- MeowVerse Ecosystem Hub Card -->
+        <div class="meowverse-card">
+          <div class="mv-header">
+            <span class="mv-ico">🌌</span>
+            <div>
+              <div class="mv-title">Ekosistem MeowVerse <span class="mv-badge">Satu Semesta</span></div>
+              <div class="mv-sub">Jaga mood, hidrasi, dan tidurmu bareng kucing pixel yang sama!</div>
+            </div>
+          </div>
+          <div class="mv-grid">
+            <div class="mv-mini-card">
+              <div class="mv-mini-top"><span>💧 MeowMinum</span><span class="mv-pill" id="mvMinumStatus">Web/APK</span></div>
+              <p class="mv-mini-desc">Minum air biar badan segar & hati adem</p>
+              <button class="btn-aqua sm" id="btnOpenMeowMinum" type="button">💧 Buka</button>
+            </div>
+            <div class="mv-mini-card">
+              <div class="mv-mini-top"><span>⏰ MeowAlarm</span><span class="mv-pill" id="mvAlarmStatus">Web/APK</span></div>
+              <p class="mv-mini-desc">Pasang alarm & tidur nyenyak malam ini</p>
+              <button class="btn-amber sm" id="btnOpenMeowAlarm" type="button">⏰ Buka</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: KALENDER & STATISTIK ==================== -->
+      <section class="tab-panel" id="tab-calendar">
+        <div class="subtab-bar" id="calendarSubtabs">
+          <button class="chip-btn active" data-sub="timeline" type="button">📖 Linimasa</button>
+          <button class="chip-btn" data-sub="pixels" type="button">🎨 Pixel Tahun</button>
+          <button class="chip-btn" data-sub="stats" type="button">📊 Statistik</button>
+        </div>
+
+        <!-- Subpanel A: Diary Timeline -->
+        <div class="subpanel active" id="sub-timeline">
+          <div class="search-filter-bar">
+            <input type="search" id="timelineSearch" class="text-input" placeholder="🔍 Cari curhatan atau rasa syukur..." />
+            <div class="filter-pills" id="timelineMoodFilters"></div>
+          </div>
+          <div class="timeline-list" id="timelineList"></div>
+          <div class="empty-state hidden" id="emptyTimeline">
+            <div class="empty-emoji">📖</div>
+            <div class="empty-title">Belum ada catatan jurnal</div>
+            <div class="empty-sub">Mulai tulis check-in pertamamu di tab <strong>Hari Ini</strong> ya cuy!</div>
+          </div>
+        </div>
+
+        <!-- Subpanel B: Year in Pixels + Mood Jar -->
+        <div class="subpanel" id="sub-pixels">
+          <div class="card-block">
+            <div class="card-head-row">
+              <div>
+                <h2 class="card-title">🏺 Toples Emosi Bulan Ini</h2>
+                <p class="card-sub" id="jarSummarySub">Setiap check-in menjatuhkan 1 bintang warna ke toples</p>
+              </div>
+              <span class="date-badge" id="jarMonthBadge">Des 2026</span>
+            </div>
+            <div class="jar-stage-wrap">
+              <canvas id="moodJarCanvas" width="320" height="190"></canvas>
+            </div>
+          </div>
+
+          <div class="card-block">
+            <div class="card-head-row">
+              <h2 class="card-title">🎨 Year in Pixels</h2>
+              <div class="year-nav">
+                <button class="btn-ghost-xs" id="btnPrevYear" type="button">◀</button>
+                <span class="year-label" id="pixelsYearLabel">2026</span>
+                <button class="btn-ghost-xs" id="btnNextYear" type="button">▶</button>
+              </div>
+            </div>
+            <div class="pixels-legend" id="pixelsLegend"></div>
+            <div class="pixels-scroll">
+              <div class="pixels-grid" id="yearPixelsGrid"></div>
+            </div>
+            <div class="pixel-day-detail hidden" id="pixelDayDetail"></div>
+          </div>
+        </div>
+
+        <!-- Subpanel C: Mood Statistics & Insights -->
+        <div class="subpanel" id="sub-stats">
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-val" id="statTotalEntries">0</div><div class="kpi-lbl">Total Jurnal</div></div>
+            <div class="kpi-card"><div class="kpi-val" id="statCurrentStreak">0h</div><div class="kpi-lbl">Streak Aktif</div></div>
+            <div class="kpi-card"><div class="kpi-val" id="statBestStreak">0h</div><div class="kpi-lbl">Streak Terbaik</div></div>
+            <div class="kpi-card"><div class="kpi-val" id="statAvgMood">-</div><div class="kpi-lbl">Rata-rata /5</div></div>
+          </div>
+
+          <div class="card-block">
+            <h2 class="card-title">📈 Tren Mood 14 Hari Terakhir</h2>
+            <p class="card-sub">Ketuk batang hari untuk melihat catatan tanggal tersebut</p>
+            <div class="trend-chart" id="moodTrendChart"></div>
+          </div>
+
+          <div class="card-block">
+            <h2 class="card-title">🎭 Distribusi Perasaanmu</h2>
+            <div class="dist-bars" id="moodDistBars"></div>
+          </div>
+
+          <div class="card-block">
+            <h2 class="card-title">✨ Apa yang Bikin Mood-mu Naik?</h2>
+            <p class="card-sub">Korelasi tag aktivitas terhadap rata-rata skor mood kamu</p>
+            <div class="insight-list" id="tagInsightList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: TENANG (SHREDDER + BREATH + SOUNDS) ==================== -->
+      <section class="tab-panel" id="tab-calm">
+        <div class="subtab-bar" id="calmSubtabs">
+          <button class="chip-btn active" data-sub="shred" type="button">🐾 Cakar Stres</button>
+          <button class="chip-btn" data-sub="breath" type="button">🫧 Napas Purr</button>
+          <button class="chip-btn" data-sub="sounds" type="button">🎧 Suara Tenang</button>
+        </div>
+
+        <!-- Subpanel A: Stress Paper Shredder -->
+        <div class="subpanel active" id="sub-shred">
+          <div class="card-block shred-card">
+            <div class="card-head-row">
+              <div>
+                <h2 class="card-title">🐾 Mesin Cakar Stres</h2>
+                <p class="card-sub">Tulis hal yang bikin kesel/overthinking — tidak disimpan, langsung dicakar habis!</p>
+              </div>
+              <span class="date-badge" id="shredCountBadge">🐾 0x</span>
+            </div>
+
+            <div class="shred-stage">
+              <canvas id="shredCatCanvas" width="128" height="128"></canvas>
+              <canvas id="shredFxCanvas" class="shred-fx-canvas" width="320" height="220"></canvas>
+            </div>
+
+            <div class="quick-stress-chips" id="quickStressChips">
+              <button class="tag-chip" data-text="Kepala rame banget sama overthinking malam ini..." type="button">🌀 Overthinking</button>
+              <button class="tag-chip" data-text="Capek banget sama kerjaan & ekspektasi hari ini!" type="button">💻 Capek Kerja</button>
+              <button class="tag-chip" data-text="Lagi kesel dan pengen teriak tapi nggak bisa!" type="button">😤 Kesel Banget</button>
+              <button class="tag-chip" data-text="Takut gagal dan ngerasa belum cukup baik..." type="button">🌧️ Insecure</button>
+            </div>
+
+            <div class="stress-paper-wrap" id="stressPaperWrap">
+              <textarea id="stressPaperInput" class="stress-paper" rows="4" maxlength="500" placeholder="Tumpahin semua unek-unekmu di kertas ini cuy... Habis itu biarin kucingmu nyakar sampe jadi debu pixel!"></textarea>
+              <div class="claw-slash-overlay hidden" id="clawSlashOverlay"></div>
+            </div>
+
+            <button class="btn-danger full-width" id="btnShredStress" type="button">🐾 Cakar & Hancurkan Beban! (+10 XP, +5 🐟)</button>
+            <div class="shred-result-msg hidden" id="shredResultMsg"></div>
+          </div>
+        </div>
+
+        <!-- Subpanel B: Guided Breathing + Cat Purr -->
+        <div class="subpanel" id="sub-breath">
+          <div class="card-block">
+            <h2 class="card-title">🫧 Latihan Napas Purr ASMR</h2>
+            <p class="card-sub">Ikuti ritme lingkaran & dengkuran kucingmu untuk meredakan cemas</p>
+
+            <div class="breath-preset-row" id="breathPresetRow"></div>
+
+            <div class="breath-arena">
+              <div class="breath-orb" id="breathOrb">
+                <canvas id="breathCatCanvas" width="96" height="96"></canvas>
+              </div>
+              <div class="breath-phase-label" id="breathPhaseLabel">Siap Mulai?</div>
+              <div class="breath-countdown" id="breathCountdown">4</div>
+              <div class="breath-hint" id="breathHint">Cari posisi duduk atau rebahan yang nyaman ya cuy~</div>
+              <div class="breath-cycle-pill" id="breathCyclePill">Siklus 0 / 4</div>
+            </div>
+
+            <label class="toggle-row">
+              <span>🐱 Putar Dengkuran Kucing (Purr ASMR) saat latihan</span>
+              <input type="checkbox" id="chkBreathPurr" checked />
+            </label>
+
+            <button class="btn-primary full-width" id="btnToggleBreath" type="button">▶ Mulai Latihan Napas</button>
+          </div>
+        </div>
+
+        <!-- Subpanel C: 6 True-Stereo Healing Soundscapes -->
+        <div class="subpanel" id="sub-sounds">
+          <div class="card-block">
+            <div class="card-head-row">
+              <div>
+                <h2 class="card-title">🎧 6 Suara Penenang Stereo HD</h2>
+                <p class="card-sub">Tetap jalan mulus di latar belakang APK meski layar HP dimatikan!</p>
+              </div>
+              <button class="btn-ghost-xs" id="btnStopCalmSound" type="button">■ Stop</button>
+            </div>
+
+            <div class="sound-status-banner hidden" id="calmPlayingBanner">
+              <span id="calmPlayingLabel">🎵 Memutar...</span>
+              <span class="mono-tag" id="calmTimerRemain">∞</span>
+            </div>
+
+            <div class="sound-list" id="calmSoundList"></div>
+
+            <div class="slider-row">
+              <span>🔊 Volume</span>
+              <input type="range" id="calmVolumeSlider" min="10" max="100" value="65" />
+              <span class="mono-tag" id="calmVolumeVal">65%</span>
+            </div>
+
+            <div class="timer-row">
+              <span class="field-label" style="margin:0">⏳ Auto-Stop:</span>
+              <div class="timer-chips" id="calmTimerChips">
+                <button class="tag-chip" data-min="15" type="button">15 mnt</button>
+                <button class="tag-chip active" data-min="30" type="button">30 mnt</button>
+                <button class="tag-chip" data-min="60" type="button">60 mnt</button>
+                <button class="tag-chip" data-min="0" type="button">∞ Terus</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: KUCING & KOLEKSI ==================== -->
+      <section class="tab-panel" id="tab-cat">
+        <div class="card-block cat-profile-card">
+          <div class="cat-profile-stage" id="catProfileStage">
+            <canvas id="profileCatCanvas" width="144" height="144"></canvas>
+          </div>
+          <div class="cat-name-row">
+            <input type="text" id="catNameInput" class="text-input" maxlength="16" placeholder="Nama kucingmu..." />
+            <button class="btn-primary sm" id="btnSaveCatName" type="button">Simpan</button>
+          </div>
+          <div class="xp-box">
+            <div class="xp-row">
+              <span id="profileLevelTitle">Lv.1 • Kitten Pendengar</span>
+              <span id="profileCoinBalance">🐟 40 Koin</span>
+            </div>
+            <div class="xp-track"><div class="xp-fill" id="profileXpFill" style="width: 15%"></div></div>
+            <div class="xp-sub" id="profileXpSub">0 / 80 XP menuju level berikutnya</div>
+          </div>
+        </div>
+
+        <div class="card-block">
+          <h2 class="card-title">🐟 Kasih Snack Kucing</h2>
+          <p class="card-sub">Bikin kucing pendengarmu senang & naik level lebih cepat!</p>
+          <div class="snack-grid" id="snackGrid"></div>
+        </div>
+
+        <div class="card-block">
+          <h2 class="card-title">🐱 10 Ras Kucing MeowVerse</h2>
+          <div class="coat-grid" id="coatGrid"></div>
+        </div>
+
+        <div class="card-block">
+          <div class="card-head-row">
+            <h2 class="card-title">🎀 24 Aksesoris Pixel</h2>
+            <div class="slot-tabs" id="wearableSlotTabs">
+              <button class="tag-chip active" data-slot="head" type="button">Kepala</button>
+              <button class="tag-chip" data-slot="eyes" type="button">Mata</button>
+              <button class="tag-chip" data-slot="neck" type="button">Leher</button>
+            </div>
+          </div>
+          <div class="wearable-grid" id="wearableGrid"></div>
+        </div>
+
+        <div class="card-block">
+          <h2 class="card-title">🖼️ 6 Latar Kamar Pixel HD</h2>
+          <div class="scene-grid" id="sceneGrid"></div>
+        </div>
+
+        <div class="card-block">
+          <div class="card-head-row">
+            <h2 class="card-title">🏆 Lencana Pencapaian</h2>
+            <span class="date-badge" id="badgeProgressText">0 / 10</span>
+          </div>
+          <div class="badge-grid" id="achievementGrid"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: SETELAN & PRIVASI ==================== -->
+      <section class="tab-panel" id="tab-settings">
+        <!-- Privacy PIN Lock -->
+        <div class="card-block">
+          <div class="card-head-row">
+            <div>
+              <h2 class="card-title">🔒 Kunci PIN Jurnal (Privasi)</h2>
+              <p class="card-sub">Jaga curhatanmu tetap aman dengan PIN 4 digit lokal</p>
+            </div>
+            <span class="date-badge" id="pinStatusBadge">Nonaktif</span>
+          </div>
+          <div class="pin-settings-row">
+            <input type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" id="pinSetupInput" class="text-input pin-input-sm" placeholder="PIN 4 digit" />
+            <button class="btn-primary sm" id="btnSetPin" type="button">Pasang PIN</button>
+            <button class="btn-ghost-sm danger-text hidden" id="btnDisablePin" type="button">Matikan</button>
+          </div>
+          <button class="btn-soft-sm full-width hidden" id="btnLockNow" type="button" style="margin-top:8px">🔒 Kunci Layar Sekarang</button>
+        </div>
+
+        <!-- Daily Check-in Reminder -->
+        <div class="card-block">
+          <h2 class="card-title">🔔 Pengingat Jurnal Harian</h2>
+          <p class="card-sub">Kucingmu bakal nyapa pelan tiap malam buat nanya kabarmu</p>
+          <label class="toggle-row">
+            <span>Aktifkan pengingat harian</span>
+            <input type="checkbox" id="chkReminderEnabled" checked />
+          </label>
+          <div class="reminder-time-row">
+            <span>Jam pengingat:</span>
+            <input type="time" id="reminderTimeInput" class="text-input time-input" value="21:00" />
+            <button class="btn-primary sm" id="btnSaveReminder" type="button">Simpan</button>
+          </div>
+        </div>
+
+        <!-- 5 App Themes -->
+        <div class="card-block">
+          <h2 class="card-title">🎨 5 Tema Tampilan</h2>
+          <div class="theme-grid" id="themeGrid"></div>
+        </div>
+
+        <!-- Meow Passport Cross-App Offline Sync -->
+        <div class="card-block">
+          <h2 class="card-title">🛂 Meow Passport (Lintas App MeowVerse)</h2>
+          <p class="card-sub">Kode offline berisi identitas kucingmu (nama, ras, aksesoris & level) — tanpa server!</p>
+          <div class="passport-code-box">
+            <code id="passportCodeDisplay">MEOW-...</code>
+            <button class="btn-primary sm" id="btnCopyPassport" type="button">📋 Salin</button>
+          </div>
+          <div class="passport-import-row">
+            <input type="text" id="passportImportInput" class="text-input" placeholder="Tempel kode MEOW-... di sini" />
+            <button class="btn-soft-sm" id="btnImportPassport" type="button">Impor</button>
+          </div>
+        </div>
+
+        <!-- Android Permissions (visible especially on APK) -->
+        <div class="card-block" id="androidPermCard">
+          <h2 class="card-title">📱 Izin Android Native</h2>
+          <p class="card-sub">Agar notifikasi pengingat malam & audio latar berjalan lancar di Android 12–16</p>
+          <div class="perm-list" id="androidPermList"></div>
+        </div>
+
+        <!-- Local JSON Backup & Restore -->
+        <div class="card-block">
+          <h2 class="card-title">💾 Backup & Restore Data (100% Lokal)</h2>
+          <p class="card-sub">Semua jurnal hanya tersimpan di HP-mu. Simpan cadangan JSON kapan saja.</p>
+          <div class="backup-actions">
+            <button class="btn-soft-sm" id="btnExportJson" type="button">⬇️ Export Backup JSON</button>
+            <button class="btn-soft-sm" id="btnImportJson" type="button">⬆️ Restore Backup</button>
+            <input type="file" id="jsonImportInput" accept="application/json,.json" class="hidden" />
+          </div>
+          <button class="btn-ghost-sm danger-text" id="btnResetAllData" type="button" style="margin-top:12px">🗑️ Hapus Semua Data Lokal</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Navigasi Utama">
+      <button class="nav-btn active" data-tab="today" type="button"><span class="nav-ico">📝</span><span class="nav-lbl">Hari Ini</span></button>
+      <button class="nav-btn" data-tab="calendar" type="button"><span class="nav-ico">📅</span><span class="nav-lbl">Kalender</span></button>
+      <button class="nav-btn" data-tab="calm" type="button"><span class="nav-ico">🫧</span><span class="nav-lbl">Tenang</span></button>
+      <button class="nav-btn" data-tab="cat" type="button"><span class="nav-ico">🐱</span><span class="nav-lbl">Kucing</span></button>
+      <button class="nav-btn" data-tab="settings" type="button"><span class="nav-ico">⚙️</span><span class="nav-lbl">Setelan</span></button>
+    </nav>
+  </div>
+
+  <!-- ==================== SHAREABLE POLAROID CARD MODAL ==================== -->
+  <div class="modal-backdrop hidden" id="shareModal">
+    <div class="modal-card">
+      <div class="card-head-row">
+        <h3 class="card-title">📸 Kartu Polaroid Mood</h3>
+        <button class="btn-ghost-xs" id="btnCloseShareModal" type="button">✖</button>
+      </div>
+      <div class="share-canvas-wrap">
+        <canvas id="shareCardCanvas" width="640" height="820"></canvas>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary full-width" id="btnDownloadShareCard" type="button">⬇️ Simpan / Bagikan PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PIN LOCK SCREEN OVERLAY ==================== -->
+  <div class="pin-overlay hidden" id="pinLockOverlay">
+    <div class="pin-card">
+      <canvas id="lockCatCanvas" width="104" height="104"></canvas>
+      <h2 class="pin-title">Jurnal Terkunci 🔒</h2>
+      <p class="pin-sub" id="pinLockSub">Masukkan PIN 4 digit untuk membuka curhatanmu</p>
+      <div class="pin-dots" id="pinDots">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      <div class="pin-keypad" id="pinKeypad">
+        <button type="button" data-key="1">1</button>
+        <button type="button" data-key="2">2</button>
+        <button type="button" data-key="3">3</button>
+        <button type="button" data-key="4">4</button>
+        <button type="button" data-key="5">5</button>
+        <button type="button" data-key="6">6</button>
+        <button type="button" data-key="7">7</button>
+        <button type="button" data-key="8">8</button>
+        <button type="button" data-key="9">9</button>
+        <button type="button" data-key="clear" class="key-fn">C</button>
+        <button type="button" data-key="0">0</button>
+        <button type="button" data-key="back" class="key-fn">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

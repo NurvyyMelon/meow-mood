@@ -1,0 +1,48 @@
+{
+  "name": "MeowMood — Jurnal & Mood Kucing Pixel",
+  "short_name": "MeowMood",
+  "description": "Aplikasi mood tracker, jurnal curhat santai, mesin cakar stres, napas Purr ASMR & kucing pendengar pixel (MeowVerse).",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f2ff",
+  "theme_color": "#7c3aed",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Check-in Mood Cepat",
+      "short_name": "Check-in",
+      "description": "Langsung catat mood hari ini bareng kucingmu",
+      "url": "./index.html?quickMood=cozy",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Mesin Cakar Stres",
+      "short_name": "Cakar Stres",
+      "description": "Tulis unek-unek & biarkan kucingmu mencakarnya!",
+      "url": "./index.html?tab=calm&sub=shred",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

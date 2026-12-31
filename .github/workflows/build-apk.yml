@@ -1,0 +1,89 @@
+name: Build MeowMood Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install Capacitor dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Generate 6 Stereo HD Healing WAVs, 10 cats, 24 wearables & 6 HD scenes
+        run: |
+          npm run generate:sounds
+          npm run generate:assets
+
+      - name: Run mood logic & asset integrity tests
+        run: npm test
+
+      - name: Prepare standalone web bundle into www/
+        run: npm run prepare:www
+
+      - name: Add Capacitor Android project
+        run: npx cap add android
+
+      - name: Configure native Android engine, 6 stereo WAVs, widget & manifest
+        run: npm run configure:android
+
+      - name: Sync Capacitor Android
+        run: npx cap sync android
+
+      - name: Build MeowMood v1.0.0 APK
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          if [ -n "$ANDROID_KEYSTORE_B64" ]; then
+            echo "$ANDROID_KEYSTORE_B64" | base64 --decode > "$GITHUB_WORKSPACE/android/app/meowmood-release.p12"
+            export ANDROID_KEYSTORE_PATH="$GITHUB_WORKSPACE/android/app/meowmood-release.p12"
+            ./gradlew assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk ../MeowMood.apk
+          else
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../MeowMood.apk
+          fi
+          ls -lh ../MeowMood.apk
+
+      - name: Upload MeowMood.apk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MeowMood-v1.0.0-MEOWVERSE-APK
+          path: MeowMood.apk
+
+      - name: Publish MeowMood.apk to GitHub Release v1.0.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v1.0.0"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" MeowMood.apk --clobber
+          else
+            gh release create "$TAG" MeowMood.apk \
+              --title "MeowMood v1.0.0 — Jurnal & Mood Kucing Pixel (MeowVerse Edition)" \
+              --notes "Rilis perdana MeowMood v1.0.0! Satu semesta dengan MeowMinum & MeowAlarm: 6 ekspresi mood, Kucing Pendengar offline, Mesin Cakar Stres, Napas Purr ASMR, 6 Suara Penenang Stereo HD, Year in Pixels + Toples Emosi, Polaroid Share Card, Kunci PIN 4 digit, Meow Passport lintas app & Widget Interaktif MEOW.OS!"
+          fi

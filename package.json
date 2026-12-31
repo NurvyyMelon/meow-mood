@@ -1,0 +1,22 @@
+{
+  "name": "meow-mood",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "MeowMood — Jurnal Harian, Mood Tracker & Kucing Pendengar Pixel untuk Android APK (MeowVerse)",
+  "scripts": {
+    "generate:assets": "node scripts/generate-assets.mjs",
+    "generate:sounds": "node scripts/generate-mood-sounds.mjs",
+    "prepare:www": "node scripts/prepare-www.mjs",
+    "configure:android": "node scripts/configure-android.mjs",
+    "serve": "node serve.mjs",
+    "test": "node tests/mood-logic.test.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.0",
+    "@capacitor/core": "^7.4.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.0"
+  }
+}
